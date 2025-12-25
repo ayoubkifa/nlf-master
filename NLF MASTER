@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NLF Master 13.0 - FULL (Planning + FRM Part I)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .active-tab { background-color: #4f46e5; color: white; transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4); }
+    .list-item-anim { animation: fadeIn 0.2s ease-out forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    button:active { transform: scale(0.97); }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-900 h-screen flex flex-col items-center overflow-hidden">
+  <div id="app" class="w-full max-w-md h-full bg-white shadow-2xl flex flex-col relative overflow-hidden border-x border-slate-200">
+
+    <!-- HEADER -->
+    <header class="bg-white px-5 py-4 border-b border-slate-100 flex justify-between items-center shrink-0 z-20 shadow-sm">
+      <div class="flex flex-col">
+        <h1 class="text-xl font-black tracking-tighter text-indigo-950">NLF MASTER</h1>
+        <div class="flex items-center gap-2 mt-1">
+          <button onclick="changeDay(-1)" class="p-2 bg-slate-100 rounded-lg hover:bg-slate-200">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <input type="date" id="global-date" onchange="onDateChange(this.value)"
+                 class="bg-transparent text-sm font-bold uppercase text-indigo-600 border-none focus:ring-0 cursor-pointer w-28 text-center">
+          <button onclick="changeDay(1)" class="p-2 bg-slate-100 rounded-lg hover:bg-slate-200">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="day-mission-badge" class="hidden text-[9px] font-black uppercase px-2 py-1 bg-amber-100 text-amber-700 rounded-lg max-w-[120px] truncate"></div>
+        <button onclick="openAddMenu()" class="w-10 h-10 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 flex items-center justify-center shadow-lg shadow-indigo-200">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- FILTERS -->
+    <div id="filter-bar" class="hidden px-4 py-3 bg-slate-50 border-b border-slate-100 flex overflow-x-auto gap-2 scrollbar-hide shrink-0">
+      <button onclick="setMissionFilter('All')" class="px-4 py-1.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white whitespace-nowrap">Tout</button>
+    </div>
+
+    <!-- MAIN -->
+    <main id="main-content" class="flex-1 overflow-y-auto pb-32 scrollbar-hide p-4 space-y-4 bg-slate-50 relative"></main>
+
+    <!-- PRODUCTIVITY -->
+    <div id="prod-bubble" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl z-40 flex flex-col w-[90%] max-w-[350px] border border-slate-700">
+      <div class="flex justify-between items-end mb-2">
+        <div>
+          <span class="text-[9px] font-black uppercase tracking-widest text-slate-400">Productivité (Jour)</span>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="prod-percent" class="text-3xl font-bold text-white">0%</span>
+            <span id="prod-detail" class="text-xs font-bold text-slate-400">0h / 0h</span>
+          </div>
+        </div>
+        <div id="prod-status" class="px-3 py-1 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase tracking-wide">En attente</div>
+      </div>
+      <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+        <div id="prod-bar" class="h-full bg-indigo-500 w-0 transition-all duration-500"></div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-100 px-2 py-2 flex justify-between items-center z-50">
+      <button onclick="switchTab('planning')" id="nav-planning" class="nav-item flex flex-col items-center justify-center p-3 rounded-xl flex-1 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-1"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <span class="text-[9px] font-bold uppercase">Plan</span>
+      </button>
+      <button onclick="switchTab('pro')" id="nav-pro" class="nav-item flex flex-col items-center justify-center p-3 rounded-xl flex-1 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-1"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+        <span class="text-[9px] font-bold uppercase">Pro</span>
+      </button>
+      <button onclick="switchTab('day')" id="nav-day" class="nav-item flex flex-col items-center justify-center p-3 rounded-xl flex-1 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-1"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <span class="text-[9px] font-bold uppercase">Jour</span>
+      </button>
+      <button onclick="switchTab('sport')" id="nav-sport" class="nav-item flex flex-col items-center justify-center p-3 rounded-xl flex-1 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-1"><path d="M6 3h12"></path><path d="M6 21h12"></path><path d="M12 3v18"></path></svg>
+        <span class="text-[9px] font-bold uppercase">Sport</span>
+      </button>
+      <button onclick="switchTab('life')" id="nav-life" class="nav-item flex flex-col items-center justify-center p-3 rounded-xl flex-1 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-1"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span class="text-[9px] font-bold uppercase">Vie</span>
+      </button>
+      <button onclick="switchTab('frm')" id="nav-frm" class="nav-item flex flex-col items-center justify-center p-3 rounded-xl flex-1 text-slate-400">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mb-1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        <span class="text-[9px] font-bold uppercase">FRM</span>
+      </button>
+    </nav>
+
+    <!-- MODAL -->
+    <div id="modal-backdrop" class="hidden absolute inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] flex items-end">
+      <!-- ADD MENU -->
+      <div id="add-menu" class="bg-white w-full rounded-t-[2.5rem] p-6 pb-10 space-y-6 shadow-2xl">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+          <h3 class="text-xl font-black text-indigo-950 uppercase tracking-tighter">Ajouter</h3>
+          <button onclick="closeModal()" class="p-2 bg-slate-100 rounded-full text-slate-500 hover:bg-slate-200">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="showInputForm('Tâche Pro')" class="p-4 bg-indigo-50 border border-indigo-100 rounded-2xl flex flex-col items-center gap-2 hover:bg-indigo-100">
+            <span class="text-[10px] font-black uppercase text-indigo-900 tracking-widest">Tâche Pro</span>
+          </button>
+          <button onclick="showInputForm('Mission Planning')" class="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center gap-2 hover:bg-slate-100">
+            <span class="text-[10px] font-black uppercase text-slate-600 tracking-widest">Planning</span>
+          </button>
+          <button onclick="showInputForm('Sport')" class="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl flex flex-col items-center gap-2 hover:bg-emerald-100">
+            <span class="text-[10px] font-black uppercase text-emerald-900 tracking-widest">Sport</span>
+          </button>
+          <button onclick="showInputForm('Perso')" class="p-4 bg-blue-50 border border-blue-100 rounded-2xl flex flex-col items-center gap-2 hover:bg-blue-100">
+            <span class="text-[10px] font-black uppercase text-blue-900 tracking-widest">Perso</span>
+          </button>
+          <button onclick="showInputForm('Life')" class="p-4 bg-rose-50 border border-rose-100 rounded-2xl flex flex-col items-center gap-2 hover:bg-rose-100">
+            <span class="text-[10px] font-black uppercase text-rose-900 tracking-widest">Life Balance</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div id="input-form" class="hidden bg-white w-full rounded-t-[2.5rem] p-6 pb-10 space-y-5 shadow-2xl h-auto max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+          <h3 id="form-title" class="text-lg font-black text-indigo-950 uppercase tracking-tighter">Nouvelle</h3>
+          <button onclick="backToMenu()" class="text-[10px] font-bold text-slate-400 uppercase bg-slate-100 px-4 py-2 rounded-full">Retour</button>
+        </div>
+
+        <div class="space-y-4">
+          <input type="hidden" id="edit-id" />
+          <input type="hidden" id="edit-type" />
+
+          <div>
+            <label class="text-[10px] font-bold uppercase text-slate-400 pl-2 mb-1 block">Date</label>
+            <input type="date" id="input-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 font-bold text-slate-800 text-sm">
+          </div>
+
+          <div id="mission-select-container">
+            <label class="text-[10px] font-bold uppercase text-slate-400 pl-2 mb-1 block">Mission (Pro / Planning)</label>
+            <select id="input-mission" onchange="handleMissionSelect(this)"
+                    class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 font-bold text-slate-800 text-sm focus:outline-none focus:border-indigo-500"></select>
+          </div>
+
+          <div id="title-container">
+            <label class="text-[10px] font-bold uppercase text-slate-400 pl-2 mb-1 block">Titre / Activité</label>
+            <input type="text" id="input-title" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 font-bold text-slate-800 text-sm" placeholder="Ex: Envoyer report...">
+          </div>
+
+          <div class="flex gap-3" id="details-container">
+            <div class="flex-1">
+              <label class="text-[10px] font-bold uppercase text-slate-400 pl-2 mb-1 block">Durée (min)</label>
+              <input type="number" id="input-duration" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 font-bold text-slate-800 text-sm" value="30">
+            </div>
+            <div class="flex-1" id="prio-container">
+              <label class="text-[10px] font-bold uppercase text-slate-400 pl-2 mb-1 block">Priorité</label>
+              <select id="input-prio" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 font-bold text-slate-800 text-sm">
+                <option value="High">Haute</option>
+                <option value="Medium">Moyenne</option>
+                <option value="Low">Basse</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex gap-3 pt-2">
+            <button id="delete-btn" onclick="deleteCurrentItem()" class="hidden flex-1 py-4 bg-red-50 text-red-500 rounded-xl font-black uppercase text-xs hover:bg-red-100 border border-red-100">
+              SUPPRIMER
+            </button>
+            <button onclick="confirmSave()" class="flex-[2] py-4 bg-indigo-600 text-white rounded-xl font-black uppercase tracking-widest text-xs shadow-xl shadow-indigo-200 hover:bg-indigo-700">
+              ENREGISTRER
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================
+    //  PERSISTENCE
+    // =========================
+    const STORAGE_KEY = "NLF_MASTER_DATA_V13_FULL";
+
+    function saveAll() {
+      const payload = { missions, proTasks, sportTasks, lifeTasks, persoTasks, frmTasks, selectedDate, activeMissionFilter };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function loadAll() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.missions)) missions = data.missions;
+        if (Array.isArray(data.proTasks)) proTasks = data.proTasks;
+        if (Array.isArray(data.sportTasks)) sportTasks = data.sportTasks;
+        if (Array.isArray(data.lifeTasks)) lifeTasks = data.lifeTasks;
+        if (Array.isArray(data.persoTasks)) persoTasks = data.persoTasks;
+        if (Array.isArray(data.frmTasks)) frmTasks = data.frmTasks;
+        if (typeof data.selectedDate === "string") selectedDate = data.selectedDate;
+        if (typeof data.activeMissionFilter === "string") activeMissionFilter = data.activeMissionFilter;
+      } catch (e) { console.error(e); }
+    }
+
+    // =========================
+    //  DATA (FULL PLANNING + FULL FRM PART I)
+    // =========================
+
+    // --- FULL PLANNING (from your Excel list)
+    let missions = [
+      {id:1001, d:'2026-01-01', n:'Public Holiday', t:480},
+      {id:1002, d:'2026-01-02', n:'Annual Leave', t:480},
+      {id:1003, d:'2026-01-05', n:'Libre', t:480},
+      {id:1004, d:'2026-01-06', n:'Libre', t:480},
+      {id:1005, d:'2026-01-07', n:'Libre', t:480},
+      {id:1006, d:'2026-01-08', n:'Annual Leave', t:480},
+      {id:1007, d:'2026-01-09', n:'Annual Leave', t:480},
+      {id:1008, d:'2026-01-12', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1009, d:'2026-01-13', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1010, d:'2026-01-14', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1011, d:'2026-01-15', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1012, d:'2026-01-16', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1013, d:'2026-01-19', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1014, d:'2026-01-20', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1015, d:'2026-01-21', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1016, d:'2026-01-22', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1017, d:'2026-01-23', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1018, d:'2026-01-26', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1019, d:'2026-01-27', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1020, d:'2026-01-28', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1021, d:'2026-01-29', n:'Reviva Capital S.A.', t:480},
+      {id:1022, d:'2026-01-30', n:'Reviva Capital S.A.', t:480},
+
+      {id:1023, d:'2026-02-02', n:'Reviva Capital S.A.', t:480},
+      {id:1024, d:'2026-02-03', n:'Reviva Capital S.A.', t:480},
+      {id:1025, d:'2026-02-04', n:'Reviva Capital S.A.', t:480},
+      {id:1026, d:'2026-02-05', n:'Reviva Capital S.A.', t:480},
+      {id:1027, d:'2026-02-06', n:'Reviva Capital S.A.', t:480},
+      {id:1028, d:'2026-02-09', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1029, d:'2026-02-10', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1030, d:'2026-02-11', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1031, d:'2026-02-12', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1032, d:'2026-02-13', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1033, d:'2026-02-16', n:'Reviva Capital S.A.', t:480},
+      {id:1034, d:'2026-02-17', n:'Reviva Capital S.A.', t:480},
+      {id:1035, d:'2026-02-18', n:'Global General Partner', t:480},
+      {id:1036, d:'2026-02-19', n:'Global General Partner', t:480},
+      {id:1037, d:'2026-02-20', n:'Global General Partner', t:480},
+      {id:1038, d:'2026-02-23', n:'Global General Partner', t:480},
+      {id:1039, d:'2026-02-24', n:'Global General Partner', t:480},
+      {id:1040, d:'2026-02-25', n:'Global General Partner', t:480},
+      {id:1041, d:'2026-02-26', n:'Global General Partner', t:480},
+      {id:1042, d:'2026-02-27', n:'Global General Partner', t:480},
+
+      {id:1043, d:'2026-03-02', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1044, d:'2026-03-03', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1045, d:'2026-03-04', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1046, d:'2026-03-05', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1047, d:'2026-03-06', n:'CACEIS Bank Luxembourg Branch', t:480},
+      {id:1048, d:'2026-03-09', n:'Global General Partner', t:480},
+      {id:1049, d:'2026-03-10', n:'Global General Partner', t:480},
+      {id:1050, d:'2026-03-11', n:'Global General Partner', t:480},
+      {id:1051, d:'2026-03-12', n:'Allianz Life Luxembourg', t:480},
+      {id:1052, d:'2026-03-13', n:'Allianz Life Luxembourg', t:480},
+      {id:1053, d:'2026-03-16', n:'Allianz Life Luxembourg', t:480},
+      {id:1054, d:'2026-03-17', n:'Allianz Life Luxembourg', t:480},
+      {id:1055, d:'2026-03-18', n:'Allianz Life Luxembourg', t:480},
+      {id:1056, d:'2026-03-19', n:'Allianz Life Luxembourg', t:480},
+      {id:1057, d:'2026-03-20', n:'Allianz Life Luxembourg', t:480},
+      {id:1058, d:'2026-03-23', n:'Allianz Life Luxembourg', t:480},
+      {id:1059, d:'2026-03-24', n:'Allianz Life Luxembourg', t:480},
+      {id:1060, d:'2026-03-25', n:'Allianz Life Luxembourg', t:480},
+      {id:1061, d:'2026-03-26', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1062, d:'2026-03-27', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1063, d:'2026-03-30', n:'Allianz Life Luxembourg', t:480},
+      {id:1064, d:'2026-03-31', n:'Global General Partner', t:480},
+
+      {id:1065, d:'2026-04-01', n:'Global General Partner', t:480},
+      {id:1066, d:'2026-04-02', n:'Global General Partner', t:480},
+      {id:1067, d:'2026-04-03', n:'Global General Partner', t:480},
+      {id:1068, d:'2026-04-06', n:'Public Holiday', t:480},
+      {id:1069, d:'2026-04-07', n:'Allianz Life Luxembourg', t:480},
+      {id:1070, d:'2026-04-08', n:'Allianz Life Luxembourg', t:480},
+      {id:1071, d:'2026-04-09', n:'European Finance', t:480},
+      {id:1072, d:'2026-04-10', n:'European Finance', t:480},
+      {id:1073, d:'2026-04-13', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1074, d:'2026-04-14', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1075, d:'2026-04-15', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1076, d:'2026-04-16', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1077, d:'2026-04-17', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1078, d:'2026-04-20', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1079, d:'2026-04-21', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1080, d:'2026-04-22', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1081, d:'2026-04-23', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1082, d:'2026-04-24', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1083, d:'2026-04-27', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1084, d:'2026-04-28', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1085, d:'2026-04-29', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1086, d:'2026-04-30', n:'BOS Wealth Management Europe S.A.', t:480},
+
+      {id:1087, d:'2026-05-01', n:'Public Holiday', t:480},
+      {id:1088, d:'2026-05-04', n:'Global General Partner', t:480},
+      {id:1089, d:'2026-05-05', n:'Global General Partner', t:480},
+      {id:1090, d:'2026-05-06', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1091, d:'2026-05-07', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1092, d:'2026-05-08', n:'BOS Wealth Management Europe S.A.', t:480},
+      {id:1093, d:'2026-05-11', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1094, d:'2026-05-12', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1095, d:'2026-05-13', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1096, d:'2026-05-14', n:'Public Holiday', t:480},
+      {id:1097, d:'2026-05-15', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1098, d:'2026-05-18', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1099, d:'2026-05-19', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1100, d:'2026-05-20', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1101, d:'2026-05-21', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1102, d:'2026-05-22', n:'Leopoldstrasse Aviation Finance', t:480},
+      {id:1103, d:'2026-05-25', n:'Public Holiday', t:480},
+      {id:1104, d:'2026-05-26', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1105, d:'2026-05-27', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1106, d:'2026-05-28', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1107, d:'2026-05-29', n:'Pillar Securitisation S.àr.l.', t:480},
+
+      {id:1108, d:'2026-06-01', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1109, d:'2026-06-02', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1110, d:'2026-06-03', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1111, d:'2026-06-04', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1112, d:'2026-06-05', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1113, d:'2026-06-08', n:'Libre', t:480},
+      {id:1114, d:'2026-06-09', n:'Libre', t:480},
+      {id:1115, d:'2026-06-10', n:'Libre', t:480},
+      {id:1116, d:'2026-06-11', n:'Libre', t:480},
+      {id:1117, d:'2026-06-12', n:'Libre', t:480},
+      {id:1118, d:'2026-06-15', n:'Libre', t:480},
+      {id:1119, d:'2026-06-16', n:'Libre', t:480},
+      {id:1120, d:'2026-06-17', n:'Libre', t:480},
+      {id:1121, d:'2026-06-18', n:'Libre', t:480},
+      {id:1122, d:'2026-06-19', n:'Libre', t:480},
+      {id:1123, d:'2026-06-22', n:'Libre', t:480},
+      {id:1124, d:'2026-06-23', n:'Public Holiday', t:480},
+      {id:1125, d:'2026-06-24', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1126, d:'2026-06-25', n:'Pillar Securitisation S.àr.l.', t:480},
+      {id:1127, d:'2026-06-26', n:'Pillar Securitisation S.àr.l.', t:480}
+    ];
+
+    // Example default task
+    let proTasks = [
+      { id: 1, d: '2026-01-05', m: 'European Finance', t: 'Envoyer confirmation hub', dur: 45, rem: 45, p: 'High' }
+    ];
+    let sportTasks = [];
+    let lifeTasks = [];
+    let persoTasks = [];
+    let frmTasks = [];
+
+    // --- FULL FRM PART I syllabus (62 chapters)
+    // Note: durations here are sensible defaults; you can adjust later.
+    const frmSyllabus = [
+      // Foundations of Risk Management (11)
+      {cat:'Foundations', t:'The Building Blocks of Risk Management', dur:120, d:'Low'},
+      {cat:'Foundations', t:'How Do Firms Manage Financial Risk?', dur:120, d:'Low'},
+      {cat:'Foundations', t:'The Governance of Risk Management', dur:90, d:'Low'},
+      {cat:'Foundations', t:'Credit Risk Transfer Mechanisms', dur:120, d:'Medium'},
+      {cat:'Foundations', t:'Modern Portfolio Theory (MPT) and the Capital Asset Pricing Model (CAPM)', dur:180, d:'Medium'},
+      {cat:'Foundations', t:'The Arbitrage Pricing Theory and Multifactor Models of Risk and Return', dur:150, d:'Medium'},
+      {cat:'Foundations', t:'Principles for Effective Data Aggregation and Risk Reporting', dur:120, d:'Medium'},
+      {cat:'Foundations', t:'Enterprise Risk Management and Future Trends', dur:120, d:'Medium'},
+      {cat:'Foundations', t:'Learning from Financial Disasters', dur:150, d:'Medium'},
+      {cat:'Foundations', t:'Anatomy of the Great Financial Crisis of 2007-2009', dur:150, d:'Medium'},
+      {cat:'Foundations', t:'GARP Code of Conduct', dur:60, d:'Low'},
+
+      // Quantitative Analysis (15)
+      {cat:'Quant', t:'Fundamentals of Probability', dur:180, d:'Medium'},
+      {cat:'Quant', t:'Random Variables', dur:150, d:'Medium'},
+      {cat:'Quant', t:'Common Univariate Random Variables', dur:150, d:'Medium'},
+      {cat:'Quant', t:'Multivariate Random Variables', dur:150, d:'High'},
+      {cat:'Quant', t:'Sample Moments', dur:120, d:'Medium'},
+      {cat:'Quant', t:'Hypothesis Testing', dur:150, d:'High'},
+      {cat:'Quant', t:'Linear Regression', dur:240, d:'High'},
+      {cat:'Quant', t:'Regression with Multiple Explanatory Variables', dur:210, d:'High'},
+      {cat:'Quant', t:'Regression Diagnostics', dur:150, d:'High'},
+      {cat:'Quant', t:'Stationary Time Series', dur:180, d:'High'},
+      {cat:'Quant', t:'Non-Stationary Time Series', dur:180, d:'High'},
+      {cat:'Quant', t:'Measuring Returns, Volatility, and Correlation', dur:150, d:'Medium'},
+      {cat:'Quant', t:'Simulation and Bootstrapping', dur:150, d:'Medium'},
+      {cat:'Quant', t:'Machine-Learning Methods', dur:180, d:'High'},
+      {cat:'Quant', t:'Machine Learning and Prediction', dur:180, d:'High'},
+
+      // Financial Markets and Products (20)
+      {cat:'Markets', t:'Banks', dur:120, d:'Low'},
+      {cat:'Markets', t:'Insurance Companies and Pension Plans', dur:120, d:'Low'},
+      {cat:'Markets', t:'Fund Management', dur:120, d:'Low'},
+      {cat:'Markets', t:'Introduction to Derivatives', dur:150, d:'Medium'},
+      {cat:'Markets', t:'Exchanges and OTC Markets', dur:120, d:'Medium'},
+      {cat:'Markets', t:'Central Clearing', dur:120, d:'Medium'},
+      {cat:'Markets', t:'Futures Markets', dur:150, d:'Medium'},
+      {cat:'Markets', t:'Using Futures for Hedging', dur:150, d:'Medium'},
+      {cat:'Markets', t:'Foreign Exchange Markets', dur:120, d:'Medium'},
+      {cat:'Markets', t:'Pricing Financial Forwards and Futures', dur:180, d:'High'},
+      {cat:'Markets', t:'Commodity Forwards and Futures', dur:120, d:'Medium'},
+      {cat:'Markets', t:'Options Markets', dur:120, d:'Medium'},
+      {cat:'Markets', t:'Properties of Options', dur:150, d:'High'},
+      {cat:'Markets', t:'Trading Strategies', dur:150, d:'Medium'},
+      {cat:'Markets', t:'Exotic Options', dur:180, d:'High'},
+      {cat:'Markets', t:'Properties of Interest Rates', dur:150, d:'High'},
+      {cat:'Markets', t:'Corporate Bonds', dur:150, d:'Medium'},
+      {cat:'Markets', t:'Mortgages and Mortgage-Backed Securities', dur:150, d:'High'},
+      {cat:'Markets', t:'Interest Rate Futures', dur:150, d:'High'},
+      {cat:'Markets', t:'Swaps', dur:180, d:'High'},
+
+      // Valuation and Risk Models (16)
+      {cat:'Valuation', t:'Measures of Financial Risk', dur:150, d:'Medium'},
+      {cat:'Valuation', t:'Calculating and Applying VaR', dur:180, d:'High'},
+      {cat:'Valuation', t:'Measuring and Monitoring Volatility', dur:150, d:'High'},
+      {cat:'Valuation', t:'External and Internal Credit Ratings', dur:120, d:'Medium'},
+      {cat:'Valuation', t:'Country Risk: Determinants, Measures, and Implications', dur:150, d:'Medium'},
+      {cat:'Valuation', t:'Measuring Credit Risk', dur:180, d:'High'},
+      {cat:'Valuation', t:'Operational Risk', dur:150, d:'Medium'},
+      {cat:'Valuation', t:'Stress Testing', dur:150, d:'High'},
+      {cat:'Valuation', t:'Pricing Conventions, Discounting, and Arbitrage', dur:150, d:'High'},
+      {cat:'Valuation', t:'Interest Rates', dur:150, d:'High'},
+      {cat:'Valuation', t:'Bond Yields and Return Calculations', dur:150, d:'High'},
+      {cat:'Valuation', t:'Applying Duration, Convexity, and DV01', dur:180, d:'High'},
+      {cat:'Valuation', t:'Modeling Non-Parallel Term Structure Shifts and Hedging', dur:180, d:'High'},
+      {cat:'Valuation', t:'Binomial Trees', dur:150, d:'High'},
+      {cat:'Valuation', t:'The Black-Scholes-Merton Model', dur:180, d:'High'},
+      {cat:'Valuation', t:'Option Sensitivity Measures: The “Greeks”', dur:180, d:'High'}
+    ];
+
+    let selectedDate = '2026-01-05';
+    let currentTab = 'planning';
+    let currentAddType = '';
+    let editMode = false;
+    let activeMissionFilter = 'All';
+
+    // =========================
+    //  HELPERS
+    // =========================
+    function normalizeType(type) {
+      const t = (type || '').toLowerCase();
+      if (t.includes('mission') || t.includes('planning')) return 'Mission Planning';
+      if (t.includes('tâche') || t.includes('pro')) return 'Tâche Pro';
+      if (t.includes('sport')) return 'Sport';
+      if (t.includes('perso')) return 'Perso';
+      if (t.includes('life') || t.includes('vie')) return 'Life';
+      if (t.includes('frm')) return 'frm';
+      return 'Life';
+    }
+
+    function findListById(id) {
+      if (missions.some(x => x.id === id)) return missions;
+      if (proTasks.some(x => x.id === id)) return proTasks;
+      if (sportTasks.some(x => x.id === id)) return sportTasks;
+      if (lifeTasks.some(x => x.id === id)) return lifeTasks;
+      if (persoTasks.some(x => x.id === id)) return persoTasks;
+      if (frmTasks.some(x => x.id === id)) return frmTasks;
+      return null;
+    }
+
+    function getItemById(id) {
+      const list = findListById(id);
+      if (!list) return null;
+      return list.find(x => x.id === id) || null;
+    }
+
+    function removeEverywhere(id) {
+      missions = missions.filter(x => x.id !== id);
+      proTasks = proTasks.filter(x => x.id !== id);
+      sportTasks = sportTasks.filter(x => x.id !== id);
+      lifeTasks = lifeTasks.filter(x => x.id !== id);
+      persoTasks = persoTasks.filter(x => x.id !== id);
+      frmTasks = frmTasks.filter(x => x.id !== id);
+    }
+
+    function escapeQuotes(s) {
+      return String(s).replace(/'/g, "\\'");
+    }
+
+    // =========================
+    //  INIT / NAV
+    // =========================
+    function init() {
+      loadAll();
+      document.getElementById('global-date').value = selectedDate;
+      onDateChange(selectedDate);
+      switchTab('planning');
+    }
+
+    function onDateChange(newDate) {
+      selectedDate = newDate;
+      document.getElementById('global-date').value = selectedDate;
+
+      const m = missions.find(x => x.d === selectedDate);
+      const badge = document.getElementById('day-mission-badge');
+      if (m) { badge.innerText = m.n; badge.classList.remove('hidden'); }
+      else badge.classList.add('hidden');
+
+      saveAll();
+      switchTab(currentTab);
+    }
+
+    function changeDay(offset) {
+      const d = new Date(selectedDate);
+      d.setDate(d.getDate() + offset);
+      onDateChange(d.toISOString().split('T')[0]);
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('active-tab', 'text-indigo-600');
+        el.classList.add('text-slate-400');
+      });
+      const navBtn = document.getElementById('nav-' + tabId);
+      if (navBtn) {
+        navBtn.classList.add('active-tab', 'text-indigo-600');
+        navBtn.classList.remove('text-slate-400');
+      }
+
+      const content = document.getElementById('main-content');
+      content.innerHTML = '';
+
+      document.getElementById('filter-bar').classList.add('hidden');
+      document.getElementById('prod-bubble').classList.add('hidden');
+
+      if (tabId === 'planning') renderPlanning(content);
+      if (tabId === 'pro') {
+        document.getElementById('filter-bar').classList.remove('hidden');
+        document.getElementById('prod-bubble').classList.remove('hidden');
+        updateMissionFilters();
+        renderPro(content);
+      }
+      if (tabId === 'frm') renderFRM(content);
+      if (tabId === 'sport') renderList(content, sportTasks, 'Sport');
+      if (tabId === 'life') renderList(content, lifeTasks.concat(persoTasks), 'Life');
+      if (tabId === 'day') renderDay(content);
+    }
+
+    // =========================
+    //  FILTER PRO
+    // =========================
+    function updateMissionFilters() {
+      const dailyTasks = proTasks.filter(t => t.d === selectedDate);
+      const missionsInDay = [...new Set(dailyTasks.map(t => t.m || 'General'))];
+
+      const container = document.getElementById('filter-bar');
+      container.innerHTML = '';
+
+      const btnAll = document.createElement('button');
+      btnAll.className = `px-4 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap border ${
+        activeMissionFilter === 'All' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-500 border-slate-200'
+      }`;
+      btnAll.innerText = 'Tout';
+      btnAll.onclick = () => setMissionFilter('All');
+      container.appendChild(btnAll);
+
+      missionsInDay.forEach(m => {
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap border ${
+          activeMissionFilter === m ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-500 border-slate-200'
+        }`;
+        btn.innerText = m;
+        btn.onclick = () => setMissionFilter(m);
+        container.appendChild(btn);
+      });
+    }
+
+    function setMissionFilter(m) {
+      activeMissionFilter = m;
+      saveAll();
+      updateMissionFilters();
+      renderPro(document.getElementById('main-content'));
+    }
+
+    // =========================
+    //  RENDERERS
+    // =========================
+    function renderPlanning(container) {
+      const sorted = missions.slice().sort((a,b) => a.d.localeCompare(b.d));
+      container.innerHTML = `
+        <div class="space-y-2 pb-6">
+          ${sorted.map(p => `
+            <div class="bg-white p-4 rounded-2xl border ${p.d === selectedDate ? 'border-indigo-500 ring-1 ring-indigo-500' : 'border-slate-100'} shadow-sm flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div class="text-center w-10 border-r border-slate-100 pr-3">
+                  <p class="text-[12px] font-black text-slate-400 uppercase">${p.d.substring(8,10)}</p>
+                  <p class="text-[8px] font-bold text-slate-300 uppercase">${p.d.substring(5,7)}</p>
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-slate-800 leading-tight">${p.n}</p>
+                  <p class="text-[9px] text-slate-400 font-bold uppercase">Journée complète</p>
+                </div>
+              </div>
+
+              <div class="flex gap-2">
+                <button onclick="editItem(${p.id}, 'Mission Planning')" class="bg-slate-50 px-3 py-1.5 rounded-lg text-indigo-600 text-[10px] font-black uppercase hover:bg-slate-100">MODIFIER</button>
+                <button onclick="quickDelete(${p.id})" class="bg-red-50 px-3 py-1.5 rounded-lg text-red-600 text-[10px] font-black uppercase hover:bg-red-100">🗑️</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPro(container) {
+      let daily = proTasks.filter(t => t.d === selectedDate);
+      if (activeMissionFilter !== 'All') daily = daily.filter(t => (t.m || 'General') === activeMissionFilter);
+
+      updateProductivity(daily);
+
+      if (daily.length === 0) {
+        container.innerHTML = `<div class="text-center py-20 text-slate-400 font-bold text-xs uppercase">Rien aujourd'hui</div>`;
+        return;
+      }
+      container.innerHTML = `<div class="space-y-3">${daily.map(t => renderTaskCard(t, 'Tâche Pro')).join('')}</div>`;
+    }
+
+    function renderDay(container) {
+      const m = missions.find(x => x.d === selectedDate);
+      const pro = proTasks.filter(t => t.d === selectedDate);
+      const sport = sportTasks.filter(t => t.d === selectedDate);
+      const life = lifeTasks.concat(persoTasks).filter(t => t.d === selectedDate);
+      const frm = frmTasks.filter(t => t.d === selectedDate);
+
+      updateProductivity([...pro, ...sport, ...life, ...frm]);
+      document.getElementById('prod-bubble').classList.remove('hidden');
+
+      let html = `<div class="space-y-6 pt-2">`;
+
+      if (m) {
+        html += `
+          <div class="bg-indigo-900 text-white p-6 rounded-3xl shadow-lg relative overflow-hidden">
+            <p class="text-[9px] font-black uppercase tracking-widest text-indigo-300 mb-1">Mission du jour</p>
+            <h2 class="text-2xl font-bold leading-tight relative z-10">${m.n}</h2>
+            <div class="absolute top-4 right-4 flex gap-2">
+              <button onclick="editItem(${m.id}, 'Mission Planning')" class="bg-white/10 px-3 py-1 rounded-lg text-[10px] font-black uppercase hover:bg-white/20">MODIFIER</button>
+              <button onclick="quickDelete(${m.id})" class="bg-red-500/20 px-3 py-1 rounded-lg text-[10px] font-black uppercase hover:bg-red-500/30">🗑️</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (pro.length) html += `<div><h3 class="font-black text-slate-800 text-xs uppercase tracking-widest mb-3 pl-1">Travail</h3><div class="space-y-3">${pro.map(t => renderTaskCard(t, 'Tâche Pro')).join('')}</div></div>`;
+      if (frm.length) html += `<div><h3 class="font-black text-purple-600 text-xs uppercase tracking-widest mb-3 pl-1">FRM</h3><div class="space-y-3">${frm.map(t => renderTaskCard(t, 'frm')).join('')}</div></div>`;
+      if (sport.length) html += `<div><h3 class="font-black text-emerald-600 text-xs uppercase tracking-widest mb-3 pl-1">Sport</h3><div class="space-y-3">${sport.map(t => renderTaskCard(t, 'Sport')).join('')}</div></div>`;
+      if (life.length) html += `<div><h3 class="font-black text-rose-500 text-xs uppercase tracking-widest mb-3 pl-1">Perso</h3><div class="space-y-3">${life.map(t => renderTaskCard(t, 'Life')).join('')}</div></div>`;
+
+      if (!m && !pro.length && !sport.length && !life.length && !frm.length) {
+        html += `<div class="text-center py-20 text-slate-400 font-bold text-xs uppercase">Rien de prévu</div>`;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderTaskCard(t, type) {
+      const isDone = t.rem === 0;
+      const badge = (type === 'Tâche Pro') ? (t.m || 'General') : (type === 'frm' ? 'FRM' : type);
+
+      return `
+        <div class="bg-white p-4 rounded-2xl border ${isDone ? 'border-emerald-100 bg-emerald-50/20' : 'border-slate-100'} shadow-sm flex items-center justify-between">
+          <div class="flex-1 pr-3">
+            <span class="text-[8px] font-black uppercase text-indigo-400 tracking-widest">${badge}</span>
+            <h4 class="font-bold text-slate-800 text-sm mt-1 ${isDone ? 'line-through decoration-slate-300' : ''}">${t.t || t.n}</h4>
+            <p class="text-[9px] text-slate-400 font-bold uppercase mt-1">${Number(t.dur || 0)} min • ${t.p || 'Medium'}</p>
+          </div>
+
+          <div class="flex items-center gap-2 pl-3 border-l border-slate-50">
+            <button onclick="editItem(${t.id}, '${type}')" class="text-[9px] font-black uppercase text-slate-400 bg-slate-50 px-2 py-1 rounded hover:bg-slate-100 hover:text-indigo-600">MODIFIER</button>
+            <button onclick="quickDelete(${t.id})" class="text-[9px] font-black uppercase text-red-600 bg-red-50 px-2 py-1 rounded hover:bg-red-100">🗑️</button>
+            <button onclick="toggleStatus(${t.id})" class="w-10 h-10 rounded-full ${isDone ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-300'} flex items-center justify-center shadow-sm">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFRM(container) {
+      container.innerHTML = `
+        <div class="space-y-3">
+          ${frmSyllabus.map(ch => {
+            const planned = frmTasks.find(t => t.t === ch.t && t.d === selectedDate);
+            return `
+              <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center">
+                <div class="flex-1 pr-3">
+                  <span class="text-[9px] font-black uppercase text-purple-500 bg-purple-50 px-2 py-0.5 rounded">${ch.cat}</span>
+                  <h4 class="font-bold text-slate-800 text-sm mt-2">${ch.t}</h4>
+                  <p class="text-[9px] text-slate-400 mt-1 uppercase">${ch.dur}m • Diff: ${ch.d}</p>
+                </div>
+                <div class="flex gap-2">
+                  ${
+                    planned
+                      ? `<button onclick="editItem(${planned.id}, 'frm')" class="px-3 py-2 bg-emerald-50 text-emerald-600 rounded-lg text-[10px] font-black uppercase border border-emerald-100">MODIFIER</button>
+                         <button onclick="quickDelete(${planned.id})" class="px-3 py-2 bg-red-50 text-red-600 rounded-lg text-[10px] font-black uppercase border border-red-100">🗑️</button>`
+                      : `<button onclick="planFRM('${escapeQuotes(ch.t)}', ${ch.dur}, '${escapeQuotes(ch.d)}')" class="px-3 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase">Planifier</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderList(container, data, type) {
+      const daily = data.filter(t => t.d === selectedDate);
+      if (!daily.length) {
+        container.innerHTML = `<div class="text-center py-20 text-slate-400 font-bold text-xs uppercase">Rien ce jour</div>`;
+        return;
+      }
+      container.innerHTML = `<div class="space-y-3">${daily.map(t => renderTaskCard(t, type)).join('')}</div>`;
+    }
+
+    // =========================
+    //  ACTIONS
+    // =========================
+    function toggleStatus(id) {
+      const list = findListById(id);
+      if (!list) return;
+      const t = list.find(x => x.id === id);
+      if (!t) return;
+
+      // Missions are not "done toggles"
+      if (list === missions) return;
+
+      const dur = Number(t.dur || 0);
+      t.rem = (t.rem === 0) ? dur : 0;
+
+      saveAll();
+      switchTab(currentTab);
+    }
+
+    function quickDelete(id) {
+      if (!confirm("Supprimer définitivement ?")) return;
+      removeEverywhere(id);
+      saveAll();
+      switchTab(currentTab);
+    }
+
+    function planFRM(title, dur, diff) {
+      const d = selectedDate;
+      const newItem = { id: Date.now(), d, t: title, dur: Number(dur || 60), rem: Number(dur || 60), p: 'High', m: 'FRM', diff: diff || 'Medium' };
+      frmTasks.push(newItem);
+      saveAll();
+      switchTab('frm');
+      alert("Ajouté au " + d);
+    }
+
+    // =========================
+    //  MODAL / FORM
+    // =========================
+    function openAddMenu() {
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('add-menu').classList.remove('hidden');
+      document.getElementById('input-form').classList.add('hidden');
+      editMode = false;
+      document.getElementById('edit-id').value = '';
+      document.getElementById('edit-type').value = '';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function backToMenu() {
+      if (editMode) {
+        closeModal();
+        return;
+      }
+      document.getElementById('add-menu').classList.remove('hidden');
+      document.getElementById('input-form').classList.add('hidden');
+    }
+
+    function editItem(id, typeHint) {
+      const item = getItemById(id);
+      if (!item) return;
+
+      editMode = true;
+      showInputForm(normalizeType(typeHint), item);
+    }
+
+    function showInputForm(type, item = null) {
+      currentAddType = normalizeType(type);
+
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.getElementById('add-menu').classList.add('hidden');
+      document.getElementById('input-form').classList.remove('hidden');
+
+      document.getElementById('form-title').innerText = item ? "Modifier" : ("Ajouter " + currentAddType);
+
+      const delBtn = document.getElementById('delete-btn');
+      if (item) delBtn.classList.remove('hidden');
+      else delBtn.classList.add('hidden');
+
+      document.getElementById('edit-id').value = item ? String(item.id) : '';
+      document.getElementById('edit-type').value = currentAddType;
+
+      document.getElementById('input-date').value = item ? item.d : selectedDate;
+
+      const defaultDur = (currentAddType === 'Mission Planning') ? 480 : 30;
+      document.getElementById('input-duration').value = item ? (item.dur ?? defaultDur) : defaultDur;
+      document.getElementById('input-prio').value = item?.p || 'Medium';
+
+      document.getElementById('input-title').value = item ? (item.t || item.n || '') : '';
+
+      const ms = document.getElementById('mission-select-container');
+      const mi = document.getElementById('input-mission');
+
+      const titleContainer = document.getElementById('title-container');
+      const detailsContainer = document.getElementById('details-container');
+
+      if (currentAddType === 'Mission Planning' || currentAddType === 'Tâche Pro') {
+        ms.classList.remove('hidden');
+
+        const unique = [...new Set(missions.map(m => m.n))].sort();
+        mi.innerHTML = unique.map(u => `<option value="${u}">${u}</option>`).join('') + `<option value="__NEW__">+ Nouvelle Mission</option>`;
+
+        if (currentAddType === 'Mission Planning') {
+          mi.value = item?.n || unique[0] || '';
+          titleContainer.classList.add('hidden');
+          detailsContainer.classList.add('hidden');
+        } else {
+          mi.value = item?.m || 'General';
+          titleContainer.classList.remove('hidden');
+          detailsContainer.classList.remove('hidden');
+        }
+      } else {
+        ms.classList.add('hidden');
+        titleContainer.classList.remove('hidden');
+        detailsContainer.classList.remove('hidden');
+      }
+    }
+
+    function handleMissionSelect(sel) {
+      if (sel.value === '__NEW__') {
+        document.getElementById('title-container').classList.remove('hidden');
+        document.getElementById('input-title').value = '';
+        document.getElementById('input-title').focus();
+      } else {
+        if (currentAddType === 'Mission Planning') {
+          document.getElementById('title-container').classList.add('hidden');
+        }
+      }
+    }
+
+    function deleteCurrentItem() {
+      const idStr = document.getElementById('edit-id').value;
+      const id = idStr ? parseInt(idStr, 10) : null;
+      if (!id) return;
+
+      if (!confirm("Supprimer définitivement ?")) return;
+
+      removeEverywhere(id);
+      saveAll();
+
+      editMode = false;
+      closeModal();
+      switchTab(currentTab);
+    }
+
+    function confirmSave() {
+      const idStr = document.getElementById('edit-id').value;
+      const id = idStr ? parseInt(idStr, 10) : Date.now();
+
+      const d = document.getElementById('input-date').value;
+      const prio = document.getElementById('input-prio').value;
+
+      const mi = document.getElementById('input-mission');
+      const selectedMission = mi ? mi.value : '';
+
+      let title = document.getElementById('input-title').value.trim();
+      const dur = parseInt(document.getElementById('input-duration').value, 10) || 0;
+
+      if (editMode) removeEverywhere(id);
+
+      const type = currentAddType;
+
+      if (type === 'Mission Planning') {
+        let missionName = selectedMission;
+        if (missionName === '__NEW__') missionName = title;
+        missionName = (missionName || '').trim();
+        if (!missionName) return;
+
+        // one mission per date
+        missions = missions.filter(x => x.d !== d);
+        missions.push({ id, d, n: missionName, t: 480 });
+
+      } else if (type === 'Tâche Pro') {
+        if (!title) return;
+
+        let missionName = selectedMission;
+        if (missionName === '__NEW__') missionName = 'General';
+        missionName = (missionName || 'General').trim();
+
+        proTasks.push({ id, d, t: title, dur, rem: dur, p: prio, m: missionName });
+
+      } else if (type === 'frm') {
+        if (!title) return;
+        const dd = dur || 60;
+        frmTasks.push({ id, d, t: title, dur: dd, rem: dd, p: prio || 'High', m: 'FRM' });
+
+      } else {
+        if (!title) return;
+        const newTask = { id, d, t: title, dur, rem: dur, p: prio };
+        if (type === 'Sport') sportTasks.push(newTask);
+        else if (type === 'Perso') persoTasks.push(newTask);
+        else if (type === 'Life') lifeTasks.push(newTask);
+        else lifeTasks.push(newTask);
+      }
+
+      selectedDate = d;
+      saveAll();
+
+      editMode = false;
+      closeModal();
+      onDateChange(d);
+    }
+
+    // =========================
+    //  PRODUCTIVITY
+    // =========================
+    function updateProductivity(tasks) {
+      if (!tasks || !tasks.length) {
+        document.getElementById('prod-percent').innerText = '0%';
+        document.getElementById('prod-detail').innerText = '0h / 0h';
+        document.getElementById('prod-bar').style.width = '0%';
+        document.getElementById('prod-status').innerText = 'En attente';
+        return;
+      }
+
+      const total = tasks.reduce((acc, t) => acc + Number(t.dur || 0), 0);
+      const done = tasks.reduce((acc, t) => acc + (t.rem === 0 ? Number(t.dur || 0) : 0), 0);
+
+      const p = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('prod-percent').innerText = p + '%';
+      document.getElementById('prod-detail').innerText = `${Math.round(done/60)}h / ${Math.round(total/60)}h`;
+      document.getElementById('prod-bar').style.width = p + '%';
+      document.getElementById('prod-status').innerText = p >= 100 ? "Terminé" : (p > 50 ? "En cours" : "Au travail");
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
